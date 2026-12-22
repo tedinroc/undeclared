@@ -26,7 +26,7 @@ You need a Jira Cloud site where you are an admin, with at least one space. A fr
 6. On the work item open **Undeclared** in the right column, below Details, and press **Open light table**. If the agent did not write the correction list, press **Write the correction list**.
 7. Press **Attach the corrected sample proof**. The errors are gone and three requested changes are left to look at. Press **It looks right** on each, then **Release for print**.
 
-**Your own label.** Attach an approved PDF to any work item, open **Undeclared** there and press **Set up the zones**. The app proposes the zones and their text from the PDF. You set the new wording, name the owners and press **Save**, and it writes the spec. The window closes. Attach the next version of the file, then list what may change under **Declared changes** or press **Nothing may change. Compare now**. If the button is not there yet, press **Check again**.
+**Your own label.** Attach an approved PDF to any work item, open **Undeclared** there and press **Set up the zones**. The app proposes the zones and their text from the PDF. You set the new wording, name the owners and press **Save … zones** at the top right (the button shows how many), and it writes the spec. The window closes. Attach the next version of the file, then list what may change under **Declared changes** or press **Nothing may change. Compare now**. If the button is not there yet, press **Check again**.
 
 **The gate.** To let Jira itself refuse a label that is not released, open the status menu on a label's work item, then **View workflow** and **Edit workflow**. Select the arrow that sends a label to print (in a team-managed space, click the black **Any** label beside that status), press **Add Rule**, choose **Undeclared** on the left, select **Label proof is released (Undeclared)**, then **Select** and **Add**. Press **Update workflow**, and **Save** if Jira asks for the work types. A released label goes through; one with errors is refused, and Jira says why. The rule applies to every work item that uses the workflow, so try it in a test space first.
 
@@ -54,7 +54,7 @@ You need a Jira Cloud site where you are an admin, with at least one space. A fr
 | A requested change that matches the spec | A person who looks at it and confirms how it is printed |
 | A requested change in a zone where the words cannot be compared | A person who confirms that they read every word |
 
-If the spec names an owner with an Atlassian account, only that person can accept an unrequested change in that zone, and in a critical zone nobody else can confirm a requested one either. A critical zone without a linked owner accepts nothing: name the owner first. In a standard zone without a linked owner, anyone who may edit the work item can accept an unrequested change in looks, with a reason. A release stores the person, the time and the SHA-256 fingerprint of the released file.
+If the spec names an owner with an Atlassian account, only that person can accept an unrequested change in that zone, and in a critical zone nobody else can confirm a requested one either. In a critical zone without a linked owner nobody can accept an unrequested change: name the owner first. In a standard zone without a linked owner, anyone who may edit the work item can accept an unrequested change in looks, with a reason. A release stores the person, the time and the SHA-256 fingerprint of the released file.
 
 ## How the comparison works
 
@@ -68,7 +68,7 @@ If the spec names an owner with an Atlassian account, only that person can accep
 
 ## Data and permissions
 
-The app has no server of its own and calls no outside service. Files go from Jira to the browser of the person who opened them and nowhere else. Forge storage holds the results: findings, decisions, releases. See [PRIVACY.md](PRIVACY.md).
+The app has no server of its own and calls no outside service. Files go from Jira through Forge to the browser of the person who opened them, and to no outside service. Forge storage holds the results (findings, decisions, releases) and, until the correction list is written, one small picture of the proof with the errors marked. See [PRIVACY.md](PRIVACY.md).
 
 | Scope | Why |
 |---|---|

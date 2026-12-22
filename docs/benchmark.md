@@ -27,7 +27,7 @@ Made by `scripts/benchmark.mjs`, which runs the app's own comparison code. Each 
 | Milk removed from the ingredients | Ingredients | caught | caught | caught | caught | caught | caught | caught | caught | caught |
 | An allergen no longer in bold in the ingredients | Ingredients | caught | caught | caught | caught | caught | caught | caught | caught | caught |
 | Salt 0.31 g to 3.1 g | Nutrition | caught | caught | caught | caught | caught | caught | caught | caught | caught |
-| Decimal comma to point: 1,820 to 1.820 | Nutrition | caught | caught | caught | caught | caught | caught | caught | caught | caught |
+| Thousands comma to decimal point: 1,820 to 1.820 | Nutrition | caught | caught | caught | caught | caught | caught | caught | caught | caught |
 | 40 g to 45 g | Net weight | caught | caught | caught | caught | caught | caught | caught | caught | caught |
 | Honey 18% to 13% | Ingredients | caught | caught | caught | caught | caught | caught | caught | caught | caught |
 | **Caught** | | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** | **26 of 26** |

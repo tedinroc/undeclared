@@ -32,7 +32,7 @@ const CASES = [
   [B, 'Milk removed from the ingredients', 'Ingredients', swap('butter (<tspan font-weight="700">milk</tspan>)', 'butter')],
   [B, 'An allergen no longer in bold in the ingredients', 'Ingredients', swap('<tspan font-weight="700">milk</tspan>', 'milk')],
   [B, 'Salt 0.31 g to 3.1 g', 'Nutrition', swap('0.31 g', '3.1 g')],
-  [B, 'Decimal comma to point: 1,820 to 1.820', 'Nutrition', swap('1,820', '1.820')],
+  [B, 'Thousands comma to decimal point: 1,820 to 1.820', 'Nutrition', swap('1,820', '1.820')],
   [B, '40 g to 45 g', 'Net weight', swap('>40 g<', '>45 g<')],
   [B, 'Honey 18% to 13%', 'Ingredients', swap('honey (18%)', 'honey (13%)')],
 ];
