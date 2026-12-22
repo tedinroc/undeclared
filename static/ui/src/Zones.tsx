@@ -25,7 +25,7 @@ export function Zones({ issueKey, onDone }: { issueKey: string; onDone: () => vo
   const find = async (q: string) => { if (q.trim().length < 2) return; try { setPeople((await call<any>('people', { issueKey, q })).people); } catch { setPeople([]); } };
   const save = async () => { setBusy('Writing the label spec'); setErr(''); try { await call('saveSpec', { issueKey, zones: list.map(({ id, ...z }) => z) }); onDone(); } catch (e) { setErr(say(e)); setBusy(''); } };
   return <div className="studio zones">
-    <header><div><h1>Zones of {o.issue.summary}</h1><p className="source">{o.spec.source === 'confluence' ? `Saving updates the table on the Confluence page “${o.spec.title}”.` : 'Saving writes a Confluence page and links it to this work item.'}</p></div>
+    <header><div><h1>Zones of {o.issue.summary}</h1><p className="source">{o.spec.source === 'confluence' ? `Saving updates the table on the Confluence page “${o.spec.title}”.` : o.confluence === false || o.spec.source === 'jira' ? 'Saving writes the label spec as a table into this work item.' : 'Saving writes a Confluence page and links it to this work item.'}</p></div>
       <button onClick={() => { setList(suggest(leaf, px!)); setSel(''); }}>Find zones again</button><button onClick={onDone}>Cancel</button><button className="primary" disabled={!!busy || !list.length} onClick={save}>{busy || `Save ${n(list.length, 'zone')}`}</button></header>
     <main><section className="table"><div ref={stage} className="sheet stage" onPointerDown={(e) => down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)}>
       <canvas ref={canvas} role="img" aria-label="Approved label" />

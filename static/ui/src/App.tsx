@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Modal, router, view } from '@forge/bridge';
-import { call, type Rec } from './api';
+import { Modal, events, router, view } from '@forge/bridge';
+import { call, type Opened, type Rec } from './api';
 import { Files, Later, Oops, Setup, Source, Tag, Wait, headline, n, say, useLabel, when } from './shared';
 import { Sheet, Studio, usePair } from './Studio';
 import { Zones } from './Zones';
@@ -15,13 +15,19 @@ export default function App() {
 }
 function Table({ issueKey, zones }: { issueKey: string; zones: boolean }) {
   const [edit, setEdit] = useState(zones);
-  return edit ? <Zones issueKey={issueKey} onDone={() => setEdit(false)} /> : <Studio issueKey={issueKey} onZones={() => setEdit(true)} />;
+  return edit ? <Zones issueKey={issueKey} onDone={() => (zones ? view.close() : setEdit(false))} /> : <Studio issueKey={issueKey} onZones={() => setEdit(true)} />;
 }
 
 const show = (issueKey: string, onClose: () => void, zones = false) => new Modal({ resource: 'ui', size: 'max', context: { issueKey, zones }, onClose } as any).open();
 
 function Panel({ issueKey }: { issueKey: string }) {
   const L = useLabel(issueKey), { o, rec } = L, open = (zones = false) => show(issueKey, () => L.go(), zones);
+  // While the check is being set up, a file that is attached in Jira shows up here without a click.
+  useEffect(() => {
+    if (!o || rec || L.busy) return; let on = true; const had = o.issue.images.map((x) => x.id).join();
+    const sub = events.on('JIRA_ISSUE_CHANGED', () => { call<Opened>('open', { issueKey }).then((d) => { if (on && d.issue.images.map((x) => x.id).join() !== had) L.go(); }).catch(() => {}); });
+    return () => { on = false; Promise.resolve(sub).then((s) => s?.unsubscribe?.()).catch(() => {}); };
+  }, [o, rec, L.busy, issueKey]);
   if (L.busy) return <Wait text={L.busy} />;
   if (L.err) return <div className="panel"><Oops text={L.err} retry={() => L.go()} /><Files L={L} /></div>;
   if (!o) return null;

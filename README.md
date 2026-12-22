@@ -22,15 +22,19 @@ You need a Jira Cloud site where you are an admin, with at least one space. A fr
 2. Choose a space and press **Create a sample label**. The app makes one work item, the label spec, an approved PDF and a printer's proof with four errors in it. All names on the samples are fictional.
 3. The light table opens with the errors: one panel says 5 mg where the label says 0.5 mg, the barcode is another product's, a requested warning is missing, and one letter in the address is wrong. Switch between **Proof**, **Overlay**, **Swipe** and **Blink**.
 4. Press **Test the checker on this proof** and click any print on the label to erase it. The app has to find it. Press **Stop testing**, then **Close**.
-5. In the green line, press **Open the work item**. Press **Ask Rovo**, choose the agent **Label Proof Checker** and ask: “Why is this label blocked, and what happens next?” Then ask: “Write the correction list for the printer”, and press **Confirm selected**. Without Rovo, skip this step.
-6. On the work item open **Undeclared** and the light table again. If the agent did not write the correction list, press **Write the correction list**.
+5. In the green line, press **Open the work item**. Press **Ask Rovo**, press the name **Rovo** at the top of the chat, type *Label* in the search field, choose **Label Proof Checker** and ask: “Why is this label blocked, and what happens next?” Then ask: “Write the correction list for the printer”, and press **Confirm selected**. Without Rovo, skip this step.
+6. On the work item open **Undeclared** in the right column, below Details, and press **Open light table**. If the agent did not write the correction list, press **Write the correction list**.
 7. Press **Attach the corrected sample proof**. The errors are gone and three requested changes are left to look at. Press **It looks right** on each, then **Release for print**.
 
-**Your own label.** Attach an approved PDF to any work item, open **Undeclared** there and press **Set up the zones**. The app proposes the zones and their text from the PDF. You set the new wording, name the owners and press **Save**, and it writes the spec. Attach the next version of the file and compare.
+**Your own label.** Attach an approved PDF to any work item, open **Undeclared** there and press **Set up the zones**. The app proposes the zones and their text from the PDF. You set the new wording, name the owners and press **Save**, and it writes the spec. The window closes. Attach the next version of the file, then list what may change under **Declared changes** or press **Nothing may change. Compare now**. If the button is not there yet, press **Check again**.
 
-**The gate.** To let Jira itself refuse a label that is not released, open the status menu on a label's work item, then **View workflow** and **Edit workflow**. Select the arrow that sends a label to print, press **Add rule**, and under “Validate details” select **Label proof is released (Undeclared)**. Then update the workflow. A released label goes through; one with errors is refused, and Jira says why.
+**The gate.** To let Jira itself refuse a label that is not released, open the status menu on a label's work item, then **View workflow** and **Edit workflow**. Select the arrow that sends a label to print (in a team-managed space, click the black **Any** label beside that status), press **Add Rule**, choose **Undeclared** on the left, select **Label proof is released (Undeclared)**, then **Select** and **Add**. Press **Update workflow**, and **Save** if Jira asks for the work types. A released label goes through; one with errors is refused, and Jira says why. The rule applies to every work item that uses the workflow, so try it in a test space first.
 
 **With Confluence.** Tick Confluence when you install the app, and the label spec becomes a Confluence page. Without it, the spec is a table in the work item. To connect it later, a site admin opens Atlassian Administration, then **Apps > Sites > your site > Connected apps**, presses **View app details** for Undeclared, opens **Connections** and presses **Connect** next to Confluence. The app says on its own page when Confluence is not connected.
+
+| Jira refuses a label that is not released | Rovo explains, a person confirms, Rovo writes |
+|---|---|
+| ![Jira refuses Send to print while the label has errors](docs/img/jira-says-no.png) | ![The Rovo agent lists the errors and writes the correction list after a person confirms](docs/img/rovo.png) |
 
 ## What is in the app
 
@@ -50,7 +54,7 @@ You need a Jira Cloud site where you are an admin, with at least one space. A fr
 | A requested change that matches the spec | A person who looks at it and confirms how it is printed |
 | A requested change in a zone where the words cannot be compared | A person who confirms that they read every word |
 
-If the spec names an owner with an Atlassian account, only that person can accept an unrequested change in that zone, and in a critical zone nobody else can confirm a requested one either. A critical zone without a linked owner accepts nothing: name the owner first. A release stores the person, the time and the SHA-256 fingerprint of the released file.
+If the spec names an owner with an Atlassian account, only that person can accept an unrequested change in that zone, and in a critical zone nobody else can confirm a requested one either. A critical zone without a linked owner accepts nothing: name the owner first. In a standard zone without a linked owner, anyone who may edit the work item can accept an unrequested change in looks, with a reason. A release stores the person, the time and the SHA-256 fingerprint of the released file.
 
 ## How the comparison works
 
@@ -97,4 +101,4 @@ npx forge register && npx forge deploy && npx forge install
 
 `art/make.mjs` draws the sample labels. `scripts/ui-check.mjs` walks through the interface against a mock of the Forge bridge.
 
-Built by Ted Chen for Codegeist 2026, with AI coding assistance (Claude). [MIT](LICENSE). Bundled: pdf.js (Apache 2.0), React (MIT), Inter (SIL Open Font License 1.1).
+Built by Ted Chen for Codegeist 2026, with AI coding assistance (Claude). [MIT](LICENSE). Bundled: pdf.js (Apache 2.0), React (MIT), Inter (SIL Open Font License 1.1). The fonts and character maps that come with pdf.js keep their own licenses, see [`static/ui/public/pdf`](static/ui/public/pdf).

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tablesFromStorage, zonesFromTables, declaredFromAdf, readZones, specPageIds, tablesFromAdf } from '../src/spec.js';
+import { tablesFromAdf, tablesFromStorage, zonesFromTables, declaredFromAdf, readZones, specPageIds } from '../src/spec.js';
 import { conflict, sameWords, wordDiff, sayDiff } from '../src/words.js';
 import { accounts, refresh } from '../src/privacy.js';
 import { gtinOf, matchZones, reconcile, verdict, canAccept } from '../src/reconcile.js';
@@ -10,6 +10,13 @@ describe('label spec on a Confluence page', () => {
   it('reads named entities, breaks and an owner mention', () => {
     const [z] = zonesFromTables(tablesFromStorage(table([['Storage', '1', '2,5', '30', '4', '<ac:link><ri:user ri:account-id="712020:abc"/></ac:link> Quality', 'Critical', 'Do not store above 25&nbsp;&deg;C.<br/>Caf&eacute; &#8211; 5&nbsp;&micro;g']])));
     expect(z).toMatchObject({ name: 'Storage', x: 1, y: 2.5, w: 30, h: 4, owner: 'Quality', ownerAccountId: '712020:abc', critical: true }); expect(z.value).toBe('Do not store above 25 °C. Café – 5 µg');
+  });
+  it('keeps the linked owner when the spec is a table in the work item', () => {
+    const cell = (...c: object[]) => ({ type: 'tableCell', content: [{ type: 'paragraph', content: c }] }), t = (text: string) => ({ type: 'text', text }), row = (...c: object[][]) => ({ type: 'tableRow', content: c.map((x) => cell(...x)) });
+    const doc = (owner: object[]) => ({ type: 'doc', content: [{ type: 'table', content: [row([t('Zone')], [t('X %')], [t('Y %')], [t('Width %')], [t('Height %')], [t('Owner')], [t('Text')]), row([t('Strength')], [t('1')], [t('2')], [t('3')], [t('4')], owner, [t('0.5 mg')])] }] });
+    const own = (owner: object[]) => { const [z] = zonesFromTables(tablesFromAdf(doc(owner))); return [z.owner, z.ownerAccountId]; };
+    expect(own([{ type: 'mention', attrs: { id: '712020:abc', text: '@Kim' } }, t(' Quality')])).toEqual(['Quality', '712020:abc']);
+    expect(own([{ type: 'mention', attrs: { id: '712020:abc', text: '@Kim' } }])).toEqual(['Kim', '712020:abc']); expect(own([t('Quality')])).toEqual(['Quality', null]);
   });
   it('skips other tables, and refuses a table with a row it cannot read', () => {
     const other = '<table><tr><th>Name</th></tr><tr><td>x</td></tr></table>', read = (rows: string[][]) => readZones(tablesFromStorage(other + table(rows)));

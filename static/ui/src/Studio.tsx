@@ -80,10 +80,10 @@ function Words({ want, got }: { want: string; got: string }) {
 }
 
 export function Studio({ issueKey, onZones }: { issueKey: string; onZones: () => void }) {
-  const L = useLabel(issueKey), { o, rec } = L;
+  const L = useLabel(issueKey), { o, rec } = L, close = <button className="away" onClick={() => view.close()}>Close</button>;
   if (L.busy && !rec) return <div className="studio"><Wait text={L.busy} /></div>;
-  if (L.err || !o) return <div className="studio pad"><Oops text={L.err} retry={() => L.go()} /><Files L={L} /></div>;
-  if (!rec) return <div className="studio pad"><Setup o={o} again={L.go} onZones={onZones} /></div>;
+  if (L.err || !o) return <div className="studio pad">{close}<Oops text={L.err} retry={() => L.go()} /><Files L={L} /></div>;
+  if (!rec) return <div className="studio pad">{close}<Setup o={o} again={L.go} onZones={onZones} /></div>;
   return <Table key={`${rec.approved.id}/${rec.proof.id}`} L={L} rec={rec} onZones={onZones} />;
 }
 

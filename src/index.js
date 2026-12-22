@@ -41,7 +41,7 @@ const on = (name, fn) => r.define(name, async (req) => {
 
 on('open', async ({ issueKey }) => {
   const issue = await readIssue(issueKey), [spec, record, user] = await Promise.all([readSpec(issue), load(issue.key), me()]);
-  const { description, ...rest } = issue; return { issue: rest, spec, basis: basisOf(issue.declared, spec.zones), record: record || null, user };
+  const { description, ...rest } = issue; return { issue: rest, spec, basis: basisOf(issue.declared, spec.zones), record: record || null, user, confluence: confluenceConnected() };
 });
 const PART = 3_000_000, LIMIT = 30_000_000;
 on('file', async ({ attachmentId, issueKey, part = 0 }) => {
@@ -140,7 +140,7 @@ const COLS = ['Zone', 'Approved text or value', 'Owner', 'Class', 'X %', 'Y %', 
 /** The label spec as a Confluence table that people can read and edit. An owner with an account becomes a mention. */
 const specTable = (zones) => `<table data-table-width="1060" data-layout="center"><colgroup>${WIDE.map((w) => `<col style="width: ${w}px;" />`).join('')}</colgroup><tbody><tr>${COLS.map((c) => `<th><p>${c}</p></th>`).join('')}</tr>${zones.map((z) => `<tr>${[`<strong>${esc(z.name)}</strong>`, esc(z.value || ''), `${z.ownerAccountId ? `<ac:link><ri:user ri:account-id="${esc(z.ownerAccountId)}"/></ac:link> ` : ''}${esc(z.owner || '')}`, z.critical ? 'Critical' : 'Standard', z.x, z.y, z.w, z.h].map((c) => `<td><p>${c}</p></td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const INTRO = '<p>Every printed zone on this label, who owns it, and what it must say. Undeclared reads this table each time it compares a proof. Positions are in percent of the artwork, from the top left.</p>';
-const adfTable = (zones) => { const cell = (type, s) => ({ type, attrs: {}, content: [String(s) ? p(t(String(s))) : p()] }); return { type: 'table', attrs: { isNumberColumnEnabled: false, layout: 'default' }, content: [{ type: 'tableRow', content: COLS.map((c) => cell('tableHeader', c)) }, ...zones.map((z) => ({ type: 'tableRow', content: [z.name, z.value, z.owner, z.critical ? 'Critical' : 'Standard', z.x, z.y, z.w, z.h].map((c) => cell('tableCell', c ?? '')) }))] }; };
+const adfTable = (zones) => { const cell = (type, s) => ({ type, attrs: {}, content: [s?.id ? p({ type: 'mention', attrs: { id: s.id } }, t(` ${s.name}`)) : String(s) ? p(t(String(s))) : p()] }); return { type: 'table', attrs: { isNumberColumnEnabled: false, layout: 'default' }, content: [{ type: 'tableRow', content: COLS.map((c) => cell('tableHeader', c)) }, ...zones.map((z) => ({ type: 'tableRow', content: [z.name, z.value, z.ownerAccountId ? { id: z.ownerAccountId, name: z.owner || 'Owner' } : z.owner, z.critical ? 'Critical' : 'Standard', z.x, z.y, z.w, z.h].map((c) => cell('tableCell', c ?? '')) }))] }; };
 const OFF = 'Confluence is not connected to this app, so the label spec was written into the work item.';
 async function writeSpec(title, zones, near, key) {
   if (confluenceConnected() === false) return { page: null, note: OFF };

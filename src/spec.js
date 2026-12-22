@@ -31,7 +31,7 @@ const walk = (n, f) => { if (!n) return; f(n); (n.content || []).forEach((c) => 
 
 export function tablesFromAdf(doc) {
   const out = [];
-  walk(doc, (n) => { if (n.type === 'table') out.push(grid((n.content || []).map((r) => (r.content || []).map((c) => { let accountId = null; walk(c, (m) => { if (m.type === 'mention') accountId = m.attrs?.id || accountId; }); return { text: adfText(c).trim(), accountId, cols: c.attrs?.colspan || 1, rows: c.attrs?.rowspan || 1 }; })))); });
+  walk(doc, (n) => { if (n.type === 'table') out.push(grid((n.content || []).map((r) => (r.content || []).map((c) => { let accountId = null, text = adfText(c), who = ''; walk(c, (m) => { if (m.type === 'mention') { accountId = m.attrs?.id || accountId; who = m.attrs?.text || who; text = text.replace(who, ''); } }); return { text: text.trim() || who.replace(/^@/, ''), accountId, cols: c.attrs?.colspan || 1, rows: c.attrs?.rowspan || 1 }; })))); });
   return out;
 }
 
