@@ -1,0 +1,4 @@
+// The picture on the empty first screen: the sample proof with the wrong strength marked. Usage: node art/first.mjs
+import { chromium } from 'playwright-core'; import { globSync } from 'node:fs'; import { homedir } from 'node:os'; import { SHEETS, face } from './make.mjs';
+const b = await chromium.launch({ executablePath: globSync(homedir() + '/Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell').at(-1) }), p = await b.newPage({ viewport: { width: 1000, height: 344 }, deviceScaleFactor: 1.6 });
+await p.setContent(`<style>${face}*{margin:0}svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="344" viewBox="62 352 1000 344" font-family="Inter">${SHEETS['carton-proof-1']}<rect x="840" y="476" width="176" height="84" rx="4" fill="none" stroke="#FF5A4D" stroke-width="5"/></svg>`); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: 'static/ui/public/first.png' }); await b.close();

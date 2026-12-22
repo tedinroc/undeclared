@@ -1,0 +1,22 @@
+{
+  "name": "undeclared",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run",
+    "build": "npm --prefix static/ui run build",
+    "lint:forge": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.2.0",
+    "node": "^22.24.0",
+    "playwright-core": "^1.66.1",
+    "vitest": "^2.1.8"
+  }
+}

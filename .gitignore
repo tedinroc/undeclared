@@ -1,0 +1,10 @@
+node_modules
+static/ui/dist
+static/ui/node_modules
+.DS_Store
+*.log
+film/build
+.claude
+notes/
+HANDOFF.md
+scripts/.dc.mjs

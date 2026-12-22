@@ -1,0 +1,138 @@
+app:
+  id: ari:cloud:ecosystem::app/53ee27e6-664c-4e4d-a609-cb54241be55d
+  description: Checks a printer's proof against the approved label and stops changes nobody asked for.
+  runtime:
+    name: nodejs22.x
+    memoryMB: 512
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: undecl
+    description: Finds undeclared, missing and wrong changes on a printer's proof of a product label.
+    keywords: [label, artwork, packaging, proof, regulatory]
+modules:
+  jira:issuePanel:
+    - key: label-proof-panel
+      title: Undeclared
+      resource: ui
+      resolver: { function: resolver }
+      icon: resource:ui;icons/undeclared.svg
+  jira:issueContext:
+    - key: label-proof-context
+      title: Undeclared
+      label: Label proof check
+      description: Shows whether the newest label proof may be printed.
+      resource: ui
+      resolver: { function: resolver }
+      dynamicProperties: { function: badge }
+      icon: resource:ui;icons/undeclared.svg
+  jira:globalPage:
+    - key: label-proof-queue
+      title: Undeclared
+      resource: ui
+      resolver: { function: resolver }
+      icon: resource:ui;icons/undeclared.svg
+  jira:workflowValidator:
+    - key: label-released
+      name: Label proof is released (Undeclared)
+      description: Blocks the transition until the newest proof has been compared, has no errors, and a person has released it.
+      function: gate
+      projectTypes: [company-managed, team-managed]
+  rovo:agent:
+    - key: label-proof-agent
+      name: Label Proof Checker
+      description: Explains why a label proof is blocked and who must decide, and writes the correction list for the printer.
+      prompt: |
+        You help packaging, regulatory and quality teams check printer's proofs of product labels in Jira.
+        Always call get-label-proof before you say anything about a proof. Never guess what changed: report only what the tool returns, with the words of its "result" and "whatIsWrong" fields. Say "errors", never "findings".
+        "Not requested" means the printer changed something nobody asked for. "Wrong words" means a requested change was made, but the words are not those in the label spec. "Wrong code" means the bars decode to another number. "Not done" means a requested change is missing. "Hidden" means the text is in the file but cannot be seen in print. "Looks wrong" means the words are right but not printed like the approved label. "Conflict" means the request and the spec ask for different things. "Late request" means the request was edited after the proof had been compared. "Zone problem" means the request and the zones in the spec do not fit together.
+        "Look at it" and "Read it" are not errors: the requested change is there and a person must confirm it before the release.
+        Keep the answer short, in this form. First line: "Do not print this label. It has N errors.", or that it may be printed. Then one bullet for each error: the zone in bold, the result, the sentence in whatIsWrong, and "Owner:" with the owner as plain text, never as a link. Leave out what is right. Last line, starting with "Next:", one full sentence on what closes the errors, from canOnlyBeClosedBy: the printer has to send a corrected proof, or the named person has to decide. If errors are open and correctionWorkItem is empty, offer to write the correction list for the printer.
+        You cannot accept a difference or release a label. Say so if asked. If the proof has not been compared yet, tell the user to open the Undeclared panel on the work item.
+        Call send-label-back only when the user asks for a correction list. Then answer in one or two sentences with the key of the new work item (only the key, in bold, never a web address), how many corrections it holds, and, if markedPictureAttached is true, that the marked proof is attached.
+      conversationStarters:
+        - Which label proofs are blocked right now?
+        - Why is this label blocked, and what happens next?
+        - Write the correction list for the printer
+      skills: [label-proof]
+      actions: [list-label-proofs, get-label-proof, send-label-back]
+  rovo:skill:
+    - key: label-proof
+      source: { dir: skills/label-proof }
+      dependencies:
+        tools: [list-label-proofs, get-label-proof, send-label-back]
+  rovo:mcp:
+    - key: label-proof-mcp
+      name: Undeclared label proofs
+      tools: [list-label-proofs, get-label-proof, send-label-back]
+  action:
+    - key: list-label-proofs
+      name: List label proofs
+      description: Lists label proofs that have been compared, with the verdict and the number of errors. Use it to find blocked labels.
+      function: action-list
+      actionVerb: GET
+      inputs:
+        state:
+          title: State
+          type: string
+          required: false
+          description: Optional filter. One of BLOCKED, REVIEW, CLEAR, RELEASED.
+    - key: get-label-proof
+      name: Get label proof findings
+      description: Returns every difference between the approved label and the proof on a work item, matched to the declared changes and the label spec, with zone, owner and decision.
+      function: action-get
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Jira work item key of the label change, for example LBL-12.
+    - key: send-label-back
+      name: Write the correction list
+      description: Creates one linked Jira work item with the correction list for the printer, for the open errors on a proof. Calling it again returns the same work item.
+      function: action-send
+      actionVerb: CREATE
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: Jira work item key of the label change, for example LBL-12.
+  scheduledTrigger:
+    - key: weekly-names
+      function: report-people
+      interval: week
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: gate
+      handler: index.gate
+    - key: badge
+      handler: index.badge
+    - key: action-list
+      handler: index.actionList
+    - key: action-get
+      handler: index.actionGet
+    - key: action-send
+      handler: index.actionSend
+    - key: report-people
+      handler: index.reportPeople
+resources:
+  - key: ui
+    path: static/ui/dist
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - storage:app
+    - report:personal-data
+  content:
+    styles: [unsafe-inline]
