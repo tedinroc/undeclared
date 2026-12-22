@@ -12,6 +12,8 @@ Undeclared runs on Atlassian Forge. It has no server of its own, no analytics an
 
 **Names.** The app stores the display names and account IDs of the people who decide, release or own a zone. Once a week it reports those account IDs to Atlassian, as Atlassian asks of every app that keeps names, and changes or erases the name when a person has changed or closed the account.
 
+**Logs.** The app writes a log line only when something fails: the name of the step and the error message. No label text, no files and no names are written on purpose. Forge keeps these logs, and a site admin can turn off access to them.
+
 **Deleting data.** Uninstalling the app removes its storage under Atlassian's Forge data policy. The work items and Confluence pages it created are yours and stay.
 
 Questions: open an issue in the repository.
