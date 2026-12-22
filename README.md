@@ -4,6 +4,8 @@
 
 ![Four errors found on a printer's proof](docs/img/light-table.png)
 
+**[Watch the film (2:20)](https://youtu.be/xr-wWpygWWk)**
+
 A proof is the file a printing company sends back for a last check before it prints. The team asked for three changes. Did the printer make those three, all three, and nothing else? A compare tool lists what is different. It does not know which differences somebody asked for. Undeclared reads that from three sources:
 
 | Source | Where it lives | What it says |
